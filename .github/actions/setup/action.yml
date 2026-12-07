@@ -1,0 +1,21 @@
+name: Setup
+description: Shared setup for all jobs
+runs:
+  using: composite
+  steps:
+    - name: Install Nix
+      uses: cachix/install-nix-action@v31
+    - name: Install devenv and direnv
+      shell: bash
+      run: nix profile add nixpkgs#devenv nixpkgs#direnv
+    - name: Setup direnv
+      shell: bash
+      run: |
+        echo '#!/usr/bin/env bash' > .envrc
+        echo 'eval "$(devenv direnvrc)"' >> .envrc
+        echo 'use devenv' >> .envrc
+
+        direnv allow
+        direnv export gha > "$GITHUB_ENV"
+    - name: Cache Go modules
+      uses: actions/setup-go@v6

@@ -1,0 +1,13 @@
+name: Code Coverage
+on: [ push, pull_request ]
+
+jobs:
+  codecov:
+    name: Code Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: devenv tasks run coverage:report
+      - name: Upload Coverage Report to Codecov
+        uses: codecov/codecov-action@v5

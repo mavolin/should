@@ -1,0 +1,168 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    # - arangolint # n/a
+    - asasalint
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - clickhouselint
+    - containedctx
+    - contextcheck
+    # - copyloopvar # fixed in go1.22
+    # - cyclop # horrible metric
+    # - decorder # not useful
+    # - depguard # not needed
+    # - dogsled # not useful
+    # - dupl # false positives
+    - dupword
+    - durationcheck
+    - embeddedstructfieldcheck
+    # - err113 # handled by errorlint
+    - errcheck
+    - errchkjson
+    - errname
+    - errorlint
+    - exhaustive # annoying, but useful
+    # - exhaustruct # deprecated
+    # - exhaustruct_v5 # false positives
+    - exptostd
+    - fatcontext
+    - forbidigo
+    # - forcetypeassert # handled by errcheck
+    # - funcorder # opinionated
+    # - funlen # horrible metric
+    # - ginkgolinter # n/a
+    - gocheckcompilerdirectives
+    - gochecknoinits
+    # - gochecknoglobals # false positives
+    # - gochecksumtype # covered by exhaustive
+    # - gocognit # horrible metric
+    # - goconst # false positives
+    - gocritic
+    # - gocyclo # horrible metric
+    - godoclint
+    - godot
+    - godox
+    # - goheader # not needed
+    # - gomoddirectives # not needed
+    # - gomodguard # deprecated
+    # - gomodguard_v2 # not needed
+    - goprintffuncname # ?
+    - gosec
+    # - gosmopolitan # not needed
+    - govet
+    # - grouper # opinionated
+    # - iface # not needed
+    - importas
+    # - inamedparam # opinionated
+    - ineffassign
+    # - interfacebloat # opinionated
+    # - intrange # covered by modernize
+    - iotamixing
+    # - ireturn # opinionated/false positives
+    # - lll # horrible metric
+    - loggercheck
+    # - maintidx # horrible metric
+    - makezero
+    - mirror
+    - misspell
+    # - mnd # false positives
+    - modernize
+    # - musttag # opinionated
+    - nakedret
+    # - nestif # horrible metric
+    # - nilerr # covered by nilnesserr
+    - nilnesserr
+    # - nilnil # opinionated
+    # - nlreturn # opinionated
+    - noctx
+    # - noinlineerr # opinionated
+    - nolintlint
+    # - nonamedreturns # opinionated
+    - nosprintfhostport
+    - paralleltest
+    - perfsprint
+    - prealloc
+    - predeclared
+    - promlinter
+    - protogetter
+    - reassign
+    # - recvcheck # opinionated
+    - revive
+    - rowserrcheck
+    - sloglint
+    - spancheck
+    - sqlclosecheck
+    - staticcheck
+    - tagalign
+    # - tagliatelle # opinionated
+    - testableexamples
+    - testifylint # not used
+    # - testpackage # opinionated
+    - thelper
+    - tparallel # ? maybe covered by paralleltest?
+    - unconvert
+    - unparam
+    # - unqueryvet # opinionated
+    - unused
+    - usestdlibvars
+    - usetesting
+    # - varnamelen # opinionated
+    - wastedassign
+    - whitespace # covered by gofumpt
+    # - wrapcheck # opinionated
+    # - wsl # deprecated
+    # - wsl_v5 # opinionated
+    # - zerologlint # not used
+  settings:
+    errcheck:
+      check-type-assertions: true
+    exhaustive:
+      check: [ switch, mapliteral, typeswitch ]
+      default-case-required: true
+    gocritic:
+      enable-all: true
+    godot:
+      exclude:
+        - ^\s*\p{Ll}            # Exclude lowercase comments
+        - ^\s*(?:=+|/+|-+|\++)$ # Exclude visual separators
+        - ^\s*\w+$              # Exclude single words
+        - ^(\s*\p{Lu}+)+$       # Exclude sectioning comments (all uppercase)
+        - '[\w\d]:\s+'          # Exclude lines with colons
+    govet:
+      disable:
+        - fieldalignment # premature optimization, most of the time
+    nakedret:
+      max-func-lines: 0
+    unparam:
+      check-exported: true
+  exclusions:
+    generated: lax
+    presets:
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - path: '^cmd/'
+        linters: [ forbidigo ] # Allow fmt.Print* in cmd/
+      - path: '[^/]+_test.go$'
+        linters:
+          - errcheck
+          - unparam
+      - path: '[^/]+_test\.go$'
+        linters: [ revive ]
+        text: "^var-naming:"
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  exclusions:
+    generated: lax
